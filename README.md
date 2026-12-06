@@ -3,7 +3,7 @@
 Studi kasus dari kompetisi Kaggle **Biohub - Cell Tracking During Development**:
 melacak sel zebrafish di video mikroskop 3D dan mendeteksi pembelahan sel.
 
-**Halaman web:** belum dipublikasikan
+**Halaman web:** [Studi kasus](https://rangga-jakti.github.io/biohub-cell-tracking-experiments/)
 
 ## Hasil
 

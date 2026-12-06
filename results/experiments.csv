@@ -1,0 +1,8 @@
+experiment,change,public_lb,private_lb,note
+baseline,biohub-new V6,0.887,,pipeline dasar
+multi_param,"ambang deteksi 0.95->0.92, panjang track min 6->3, jarak edge 10->12 um",0.885,,banyak perubahan sekaligus
+single_param,panjang track min 6->3 saja,0.885,,eksperimen terkontrol
+challenger_early,dua seed + fusi dua arah + veto DeepCenter (V1/V5),0.926,,private tidak terukur di sini
+challenger_late,V14,0.905,0.8917,
+challenger_div_params,V17 (parameter pembelahan dilonggarkan),0.905,,div_jaccard tetap 0.0
+final_leaderboard,skor private akhir,,0.90387,submission tidak dipetakan ke versi tertentu

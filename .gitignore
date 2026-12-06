@@ -1,0 +1,12 @@
+kaggle.json
+.env
+__pycache__/
+*.pyc
+*.zarr/
+*.geff/
+*.pt
+*.pth
+*.zip
+data/
+submissions/
+submission*.csv

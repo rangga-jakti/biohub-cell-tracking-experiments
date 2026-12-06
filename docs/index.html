@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Biohub Cell Tracking: Studi Kasus Eksperimen</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fafaf7;--card:#fff;--tx:#1d2420;--mu:#5d675f;--ac:#1f7a5a;--ln:#e2e6df;--bad:#b4442f;--bar:#cfe6dc}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121513;--card:#1a1e1b;--tx:#e8ece8;--mu:#97a39a;--ac:#5cc9a0;--ln:#2b312c;--bad:#e8806a;--bar:#27493c}}
+:root[data-theme="dark"]{--bg:#121513;--card:#1a1e1b;--tx:#e8ece8;--mu:#97a39a;--ac:#5cc9a0;--ln:#2b312c;--bad:#e8806a;--bar:#27493c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:40px 20px 72px}
+h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.15;margin:.2em 0}
+h2{font-size:1.35rem;margin:2.4em 0 .6em}
+h3{font-size:1rem;margin:0 0 .3em}
+p{margin:.5em 0}.mu{color:var(--mu)}
+.tag{display:inline-block;font-size:.8rem;color:var(--ac);border:1px solid var(--ac);border-radius:99px;padding:2px 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:22px 0}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:16px}
+.big{font-size:1.9rem;font-weight:700;line-height:1.1;color:var(--ac)}
+.row{display:grid;grid-template-columns:150px 1fr 56px;gap:10px;align-items:center;margin:8px 0;font-size:.9rem}
+.bar{height:14px;background:var(--ln);border-radius:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ac);border-radius:7px}
+.bar i.d{background:var(--bad)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem;min-width:560px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--ln);vertical-align:top}
+th{color:var(--mu);font-weight:600}
+.neg{color:var(--bad);font-weight:600}
+pre{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:14px;overflow-x:auto;font-size:.82rem;line-height:1.5}
+.note{border-left:4px solid var(--ac);background:var(--card);padding:12px 16px;border-radius:0 10px 10px 0}
+details{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:12px 16px;margin:8px 0}
+summary{cursor:pointer;font-weight:600}
+a{color:var(--ac)}
+footer{margin-top:3em;font-size:.85rem;color:var(--mu)}
+@media (max-width:560px){.row{grid-template-columns:96px 1fr 50px;font-size:.8rem}}
+</style></head><body><main>
+
+<span class="tag">Studi kasus · Kaggle · Computer Vision</span>
+<h1>Melacak sel zebrafish di ruang 3D dan waktu</h1>
+<p class="mu">Oleh Mirangga Jakti. Kompetisi Biohub: Cell Tracking During Development (hadiah USD 60.000, selesai 29 Sep 2026). Halaman ini menunjukkan <b>alat, eksperimen, dan analisis yang saya bangun</b> di atas pipeline pelacakan sel.</p>
+
+<div class="grid">
+<div class="card"><div class="big">1850</div><div class="mu">peringkat akhir dari 3.947 tim (± 47% teratas)</div></div>
+<div class="card"><div class="big">0,904</div><div class="mu">skor private akhir (juara 1: 0,978)</div></div>
+<div class="card"><div class="big">15</div><div class="mu">submission (juara 1: 119)</div></div>
+<div class="card"><div class="big">~27 hari</div><div class="mu">eksperimen terstruktur</div></div>
+</div>
+
+<h2>Masalahnya</h2>
+<p>Video mikroskop 3D embrio zebrafish berisi ribuan sel yang tampak mirip. Tugasnya: <b>deteksi</b> setiap sel, <b>hubungkan</b> sel yang sama antar frame, dan tandai <b>pembelahan sel</b> (satu sel menjadi dua). Skor gabungan: ±85% kualitas hubungan antar sel (edge Jaccard) dan ±15% deteksi pembelahan.</p>
+
+<h2>Yang saya bangun</h2>
+<div class="note">
+<p><b>Kerangka eksperimen:</b> satu perubahan per run, dicatat dan dibandingkan dengan baseline.</p>
+<p><b>Analisis kegagalan:</b> menelusuri kenapa deteksi pembelahan selalu 0 sampai ke statistik internal pipeline.</p>
+<p><b>Skrip evaluasi dan injeksi:</b> konversi CSV ke graf, skor lokal dengan metrik resmi, dan uji coba penyuntikan pembelahan.</p>
+<p><b>Otomasi:</b> push notebook, pantau status, unduh output, dan hitung skor lewat Kaggle CLI + PowerShell.</p>
+</div>
+
+<h2>Skor leaderboard publik per pendekatan</h2>
+<p class="mu" style="font-size:.85rem">Sumbu dipotong mulai 0,85 supaya selisih kecil terlihat.</p>
+<div id="chart"></div>
+
+<h2>Eksperimen yang saya jalankan</h2>
+<div class="scroll"><table>
+<tr><th>Eksperimen</th><th>Hasil</th><th>Kesimpulan</th></tr>
+<tr><td>Ubah banyak parameter sekaligus (ambang deteksi 0,95→0,92, panjang track min 6→3, jarak edge 10→12 µm)</td><td>0,885 (baseline 0,887)</td><td>Tidak membantu, tapi saya tidak bisa tahu parameter mana penyebabnya. Dari sini saya beralih ke satu perubahan per run.</td></tr>
+<tr><td>Satu perubahan saja: panjang track minimum 6→3</td><td>0,885</td><td>Parameter itu bukan penyebab. Eksperimen terkontrol menyingkirkan satu hipotesis.</td></tr>
+<tr><td>Model lebih kuat (dua seed, fusi dua arah, veto DeepCenter)</td><td>0,926 (versi awal) → 0,905 (versi akhir)</td><td>Pipeline ini jauh lebih baik dari yang pertama, tetapi versi akhir turun dari versi awal.</td></tr>
+<tr><td>Perbaikan deteksi pembelahan lewat ambang geometri</td><td>div_jaccard tetap 0,0</td><td>Statistik internal menunjukkan 0 kandidat lolos filter geometri, jadi masalahnya bukan di angka ambang saja.</td></tr>
+<tr><td>Suntik pembelahan manual (1.545 lalu 6 edge) lalu skor lokal</td><td class="neg">0,880 dan 0,885; TP = 0</td><td>1.176 false positive pada percobaan pertama. Tidak ada pembelahan yang cocok dengan ground truth.</td></tr>
+</table></div>
+
+<h2>Temuan utama</h2>
+<div class="grid">
+<div class="card"><h3>1. Pembelahan sangat langka</h3><p>Di 199 video latih ada 151 pembelahan, rata-rata <b>0,76 per video</b>. Prefix 44b6 hanya 26, sedangkan 6bba 125. Memaksa banyak pembelahan menghasilkan false positive, jadi “tidak ada pembelahan” sering lebih aman.</p></div>
+<div class="card"><h3>2. Skor lokal tidak sama dengan leaderboard</h3><p>Proxy lokal 0,92–0,93 vs leaderboard 0,89–0,91. Skor publik ke private juga turun ± 0,013 (0,905 → 0,892 untuk dua submission yang sama jenisnya). Validasi lokal belum mewakili data tersembunyi.</p></div>
+<div class="card"><h3>3. Perubahan di versi akhir bisa merusak</h3><p>Versi awal (0,926) memakai ambang deteksi 0,95 dan checkpoint DeepCenter berbeda; versi akhir 0,96875 dan epoch 400. Ini <b>hipotesis</b>: saya sempat menyiapkan run pemulihan tetapi kompetisi keburu selesai, jadi belum terbukti.</p></div>
+</div>
+
+<h2>Otomasi</h2>
+<p>Kompetisi hanya menerima submission lewat notebook, jadi upload CSV via CLI ditolak (error 400). Saya membuat alur: dorong notebook, pantau status, unduh output, hitung skor lokal.</p>
+<pre>kaggle kernels push -p .\biohub-challenger-v1
+while ($true) {
+  $s = kaggle kernels status "user/biohub-challenger-v1"
+  if ($s -match "complete|error") { break }
+  Start-Sleep -Seconds 60
+}
+kaggle kernels output "user/biohub-challenger-v1" -p .\v17
+python evaluate.py --pred-dir .\geffs --gt-dir .\train --max-distance 7.0</pre>
+
+<h2>Yang akan saya lakukan berbeda</h2>
+<ul>
+<li>Mulai lebih awal dan submit lebih sering: juara 1 mencoba 119 kali, saya 15.</li>
+<li>Selalu ukur baseline <b>dengan metrik yang sama</b> sebelum membandingkan (saya sempat membandingkan skor lokal dua submission yang berbeda).</li>
+<li>Simpan log eksperimen terstruktur sejak hari pertama, bukan dikumpulkan belakangan.</li>
+<li>Pantau kuota GPU dan lampiran dataset, karena dua run saya gagal oleh hal ini.</li>
+</ul>
+
+<h2>Tanya jawab</h2>
+<details><summary>Apakah kamu yang membuat modelnya?</summary><p>Tidak. Pipeline dasarnya dari notebook publik. Kontribusi saya ada di eksperimen, analisis, dan otomasi, dan itu yang saya tunjukkan di sini.</p></details>
+<details><summary>Kenapa peringkatnya 1850?</summary><p>Saya fokus ke penyetelan parameter dan analisis, bukan melatih ulang model. Juara memakai jauh lebih banyak iterasi dan kemungkinan pendekatan model yang berbeda; saya tidak tahu detailnya.</p></details>
+<details><summary>Apa hal paling berharga yang kamu pelajari?</summary><p>Bahwa satu perubahan per eksperimen dan baseline yang diukur dengan benar lebih berharga daripada banyak perubahan sekaligus, dan bahwa skor lokal bisa menyesatkan.</p></details>
+<details><summary>Kenapa deteksi pembelahan gagal?</summary><p>Pembelahan langka dan syarat geometrinya ketat. Statistik run menunjukkan nol kandidat yang lolos. Perbaikan nyata kemungkinan butuh model yang dilatih untuk mendeteksi pembelahan, bukan pasca-pemrosesan.</p></details>
+
+<footer>Pipeline dasar: notebook publik Kaggle (UNet temporal 3D + transformer + ILP). Sumber angka: halaman submission dan leaderboard Kaggle, log notebook, dan evaluasi lokal. Dataset kompetisi tidak dibagikan. Kaggle: miranggajakti. Kode: <a href="https://github.com/rangga-jakti/biohub-cell-tracking-experiments">github.com/rangga-jakti/biohub-cell-tracking-experiments</a>.</footer>
+
+<script>
+var d=[["biohub-new (dasar)",0.887,0],["biohub-new + tuning",0.885,0],["challenger, versi awal",0.926,0],["challenger, versi akhir",0.905,0],["versi akhir (private)",0.892,1]];
+var h="";d.forEach(function(r){var w=Math.max(0,(r[1]-0.85)/0.08*100);h+='<div class="row"><span>'+r[0]+'</span><div class="bar"><i class="'+(r[2]?"d":"")+'" style="width:'+w+'%"></i></div><b>'+r[1].toFixed(3).replace(".",",")+'</b></div>'});
+document.getElementById("chart").innerHTML=h;
+</script>
+</main></body></html>

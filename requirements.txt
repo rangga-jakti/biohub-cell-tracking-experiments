@@ -1,0 +1,4 @@
+pandas>=2.0
+numpy>=1.24
+# Only needed by scripts/count_gt_div.py, which reads .geff ground truth:
+# tracksdata
